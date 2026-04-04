@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artemis Dashboard - Orange Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+    /* Paleta Naranja Industrial */
+    --bg: #0d0d0d;
+    --a: #ff8c00;        /* DarkOrange */
+    --a-dim: rgba(255, 140, 0, 0.15);
+    --a-glow: rgba(255, 140, 0, 0.35);
+    --t: #ffcc80;        /* Texto naranja suave */
+    --warn: #ff4500;     /* Alertas */
+    --panel-bg: rgba(20, 10, 0, 0.8);
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--t);
+    font-family: 'Share Tech Mono', monospace;
+    margin: 0;
+    overflow-x: hidden;
+    background-image: 
+        linear-gradient(var(--a-dim) 1px, transparent 1px),
+        linear-gradient(90deg, var(--a-dim) 1px, transparent 1px);
+    background-size: 50px 50px;
+}
+
+header {
+    height: 60px;
+    border-bottom: 2px solid var(--a);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    background: black;
+    box-shadow: 0 0 15px var(--a-glow);
+}
+
+h1 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--a);
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+}
+
+.main-layout {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 15px;
+    padding: 15px;
+    height: calc(100vh - 90px);
+}
+
+.panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--a);
+    padding: 15px;
+    position: relative;
+    box-shadow: inset 0 0 10px var(--a-dim);
+}
+
+.panel-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    color: var(--a);
+    margin-bottom: 15px;
+    border-bottom: 1px solid var(--a-dim);
+    padding-bottom: 5px;
+}
+
+/* Sección donde estaba el mapa ahora es información de sistema */
+.data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.metric-card {
+    border-left: 3px solid var(--a);
+    padding-left: 10px;
+}
+
+.metric-label { font-size: 0.7rem; color: var(--a); opacity: 0.8; }
+.metric-value { font-size: 1.5rem; color: #fff; text-shadow: 0 0 5px var(--a); }
+
+#yt-wrap {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    border: 1px solid var(--a-dim);
+}
+
+.status-ok { color: #ffa500; font-weight: bold; }
+
+@media (max-width: 900px) {
+    .main-layout { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>ARTEMIS II // LMDE-7_TERMINAL</h1>
+</header>
+
+<main class="main-layout">
+    <section>
+        <div class="panel" style="margin-bottom: 15px;">
+            <div class="panel-title">GITHUB REPOSITORY MONITOR: vprasanth/artemis</div>
+            <div id="github-data" class="data-grid">
+                <div class="metric-card">
+                    <div class="metric-label">REPOSITORIO</div>
+                    <div class="metric-value" id="repo-name">Cargando...</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">ESTRELLAS</div>
+                    <div class="metric-value" id="repo-stars">--</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">FORKS</div>
+                    <div class="metric-value" id="repo-forks">--</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">ESTADO API</div>
+                    <div class="metric-value status-ok">ACTIVE</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">SIMULATED TELEMETRY FEED</div>
+            <div class="data-grid">
+                <div class="metric-card">
+                    <div class="metric-label">VELOCIDAD</div>
+                    <div class="metric-value" id="vel">24,501 km/h</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">ALTITUD</div>
+                    <div class="metric-value">384,400 km</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">SISTEMA LMDE</div>
+                    <div class="metric-value" style="font-size: 1rem;">DEBIAN_BASED_v7</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <aside>
+        <div class="panel" style="margin-bottom: 15px; padding: 5px;">
+            <div class="panel-title" style="padding: 10px;">NASA TV LIVE</div>
+            <div id="yt-wrap">
+                <iframe width="100%" height="100%" src="https://www.youtube.com/embed/21X5lGlDOfg?autoplay=1&mute=1" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">SYSTEM LOGS</div>
+            <div id="logs" style="font-size: 0.7rem; height: 200px; overflow-y: hidden;">
+                <div>[INFO] Iniciando servicios en LMDE 7...</div>
+                <div>[INFO] Conectando a repositorio vprasanth/artemis...</div>
+            </div>
+        </div>
+    </aside>
+</main>
+
+<script>
+// 1. Obtener datos reales de GitHub
+async function fetchGithub() {
+    try {
+        const res = await fetch('https://api.github.com/repos/vprasanth/artemis');
+        const data = await res.json();
+        document.getElementById('repo-name').innerText = data.name.toUpperCase();
+        document.getElementById('repo-stars').innerText = data.stargazers_count;
+        document.getElementById('repo-forks').innerText = data.forks_count;
+        addLog("Datos de GitHub actualizados con éxito.");
+    } catch (e) {
+        addLog("Error conectando con API de GitHub.");
+    }
+}
+
+// 2. Simulador de logs y velocidad
+function addLog(msg) {
+    const logs = document.getElementById('logs');
+    const entry = document.createElement('div');
+    entry.innerText = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    logs.prepend(entry);
+}
+
+function updateSim() {
+    const vel = 24000 + Math.random() * 500;
+    document.getElementById('vel').innerText = vel.toFixed(0) + " km/h";
+}
+
+// Inicialización
+fetchGithub();
+setInterval(updateSim, 2000);
+setInterval(fetchGithub, 60000); // Actualiza cada minuto
+</script>
+
+</body>
+</html>
